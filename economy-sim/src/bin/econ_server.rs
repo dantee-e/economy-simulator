@@ -20,6 +20,8 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
+use tower_http::cors::CorsLayer;
+use tower_http::services::ServeDir;
 use economy_sim::config::Config;
 use economy_sim::economy::{Economy, Tick};
 use serde::{Deserialize, Serialize};
@@ -168,7 +170,7 @@ async fn get_sim(sims: &SharedSims, id: u64) -> Result<SharedEconomy, StatusCode
         .ok_or(StatusCode::NOT_FOUND)
 }
 
-fn routes() -> Router {
+fn api_routes() -> Router {
     let sims: SharedSims = std::sync::Arc::new(Mutex::new(Sims::default()));
     Router::new()
         .route("/health", get(health))
@@ -180,18 +182,53 @@ fn routes() -> Router {
         .with_state(sims)
 }
 
+/// Static frontend served on its own port; `dir` should contain
+/// index.html and economy_sim.wasm.
+fn frontend_routes(dir: &str) -> Router {
+    Router::new().fallback_service(ServeDir::new(dir))
+}
+
 #[tokio::main]
 async fn main() {
-    let addr: SocketAddr = std::env::args()
-        .nth(1)
-        .unwrap_or_else(|| "127.0.0.1:7878".into())
+    // econ-server [api_addr] [frontend_addr] [frontend_dir]
+    let mut args = std::env::args().skip(1);
+    let api_addr: SocketAddr = args
+        .next()
+        .unwrap_or_else(|| "127.0.0.1:8008".into())
         .parse()
-        .expect("invalid address, expected host:port");
-    let listener = tokio::net::TcpListener::bind(addr)
+        .expect("invalid api address, expected host:port");
+    let frontend_addr: SocketAddr = args
+        .next()
+        .unwrap_or_else(|| "127.0.0.1:4500".into())
+        .parse()
+        .expect("invalid frontend address, expected host:port");
+    let frontend_dir = args.next().unwrap_or_else(|| "frontend".into());
+
+    let api = tokio::net::TcpListener::bind(api_addr)
         .await
-        .expect("failed to bind");
-    println!("econ-server listening on http://{addr}");
-    axum::serve(listener, routes()).await.expect("server error");
+        .expect("failed to bind api port");
+    println!("api       listening on http://{api_addr}");
+    let api_task = tokio::spawn(async move {
+        let app = api_routes().layer(CorsLayer::permissive());
+        if let Err(e) = axum::serve(api, app).await {
+            eprintln!("api server error: {e}");
+        }
+    });
+
+    let frontend = tokio::net::TcpListener::bind(frontend_addr)
+        .await
+        .expect("failed to bind frontend port");
+    println!("frontend  listening on http://{frontend_addr}");
+    println!("open http://localhost:{}/ to use the interface", frontend_addr.port());
+    let dir = frontend_dir.clone();
+    let frontend_task = tokio::spawn(async move {
+        let app = frontend_routes(&dir);
+        if let Err(e) = axum::serve(frontend, app).await {
+            eprintln!("frontend server error: {e}");
+        }
+    });
+
+    let _ = tokio::join!(api_task, frontend_task);
 }
 
 #[cfg(test)]
@@ -201,7 +238,7 @@ mod tests {
 
     #[tokio::test]
     async fn server_controls_a_simulation_end_to_end() {
-        let app = routes();
+        let app = api_routes();
         // create
         let (status, sim_id): (StatusCode, SimId) = {
             let response = app.clone()

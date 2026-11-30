@@ -104,3 +104,25 @@ ticks = json.load(urllib.request.urlopen(urllib.request.Request(
 The server feature is optional so the wasm target builds without tokio:
 `cargo build --release --target wasm32-unknown-unknown` builds the library
 and CLI only.
+
+## Running the frontend + API
+
+One script builds the wasm module, the server, and starts both:
+
+```sh
+./run.sh
+```
+
+- API on `http://localhost:8008` (REST, see the table above)
+- Web interface on `http://localhost:4500` — open it in a browser
+
+The browser loads `economy_sim.wasm` and runs the simulation client-side
+(step buttons, play/pause, live parameter sliders, GDP/unemployment chart);
+the status line in the header shows whether the API is up. The frontend is a
+thin HTML/JS shell; all simulation logic is the Rust wasm module.
+
+Ports and directories are configurable:
+
+```sh
+econ-server <api_addr> <frontend_addr> <frontend_dir>
+```
