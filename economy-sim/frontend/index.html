@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economy Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Economy Simulator</h1>
+  <p id="api-status">api: checking…</p>
+</header>
+
+<main>
+  <section class="panel controls">
+    <h2>Controls</h2>
+    <div class="row">
+      <button id="step-1">Step</button>
+      <button id="step-10">+10</button>
+      <button id="step-100">+100</button>
+      <button id="play">Play</button>
+      <button id="reset" class="danger">Reset</button>
+    </div>
+    <label>Households <input id="households" type="number" value="300" min="1"></label>
+    <label>Firms <input id="firms" type="number" value="30" min="1"></label>
+
+    <h3>Parameters</h3>
+    <div id="params"></div>
+  </section>
+
+  <section class="panel state">
+    <h2>State</h2>
+    <div class="stats">
+      <div><span class="k">tick</span><span class="v" id="tick">–</span></div>
+      <div><span class="k">GDP</span><span class="v" id="gdp">–</span></div>
+      <div><span class="k">unemployment</span><span class="v" id="unemployment">–</span></div>
+      <div><span class="k">price level</span><span class="v" id="price">–</span></div>
+      <div><span class="k">wage level</span><span class="v" id="wage">–</span></div>
+      <div><span class="k">labor share</span><span class="v" id="labor">–</span></div>
+      <div><span class="k">gini</span><span class="v" id="gini">–</span></div>
+      <div><span class="k">firms</span><span class="v" id="firms-alive">–</span></div>
+    </div>
+    <canvas id="chart" width="700" height="280"></canvas>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
