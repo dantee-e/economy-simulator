@@ -1,7 +1,7 @@
 //! Inequality and distribution metrics.
 
 /// Gini coefficient in [0, 1]; 0 = perfect equality.
-pub(crate) fn gini(values: &[f64]) -> f64 {
+pub fn gini(values: &[f64]) -> f64 {
     let mut v: Vec<f64> = values.iter().copied().filter(|x| *x >= 0.0).collect();
     v.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let total: f64 = v.iter().sum();

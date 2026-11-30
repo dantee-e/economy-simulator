@@ -1,3 +1,5 @@
+//! Library tests.
+
 use crate::config::Config;
 use crate::economy::Economy;
 use crate::metrics::gini;

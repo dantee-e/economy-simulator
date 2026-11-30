@@ -5,33 +5,35 @@ use crate::config::Config;
 use crate::metrics::gini;
 use crate::rng::Rng;
 
-pub(crate) struct Economy {
-    pub(crate) cfg: Config,
-    pub(crate) rng: Rng,
-    pub(crate) households: Vec<Household>,
-    pub(crate) firms: Vec<Firm>,
-    pub(crate) price_level: f64,
-    pub(crate) wage_level: f64,
-    pub(crate) unemployment_rate: f64,
-    pub(crate) tick: usize,
-    pub(crate) history: Vec<Tick>,
+pub struct Economy {
+    pub cfg: Config,
+    pub rng: Rng,
+    pub households: Vec<Household>,
+    pub firms: Vec<Firm>,
+    pub price_level: f64,
+    pub wage_level: f64,
+    pub unemployment_rate: f64,
+    pub tick: usize,
+    pub last_tick: Option<Tick>,
+    pub history: Vec<Tick>,
 }
 
 /// Snapshot of macro aggregates for one tick.
-#[derive(Clone, Debug)]
-pub(crate) struct Tick {
-    pub(crate) tick: usize,
-    pub(crate) gdp: f64,
-    pub(crate) unemployment: f64,
-    pub(crate) price_level: f64,
-    pub(crate) wage_level: f64,
-    pub(crate) labor_share: f64,
-    pub(crate) gini: f64,
-    pub(crate) firms_alive: usize,
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tick {
+    pub tick: usize,
+    pub gdp: f64,
+    pub unemployment: f64,
+    pub price_level: f64,
+    pub wage_level: f64,
+    pub labor_share: f64,
+    pub gini: f64,
+    pub firms_alive: usize,
 }
 
 impl Economy {
-    pub(crate) fn new(cfg: Config) -> Self {
+    pub fn new(cfg: Config) -> Self {
         let mut rng = Rng::new(cfg.seed);
         let households = (0..cfg.n_households)
             .map(|_| Household {
@@ -68,6 +70,7 @@ impl Economy {
             wage_level: 1.0,
             unemployment_rate: 1.0,
             tick: 0,
+            last_tick: None,
             history: Vec::new(),
         }
     }
@@ -385,7 +388,7 @@ impl Economy {
 
     // -------------------------------------------------- main loop
 
-    pub(crate) fn step(&mut self) -> Tick {
+    pub fn step(&mut self) -> Tick {
         self.firm_decisions();
         self.labor_market();
         self.produce();
@@ -404,7 +407,7 @@ impl Economy {
         let value_added = wages + profits;
         let wealth: Vec<f64> = self.households.iter().map(|h| h.cash).collect();
         self.tick += 1;
-        Tick {
+        let t = Tick {
             tick: self.tick,
             gdp,
             unemployment: self.unemployment_rate,
@@ -417,10 +420,12 @@ impl Economy {
             },
             gini: gini(&wealth),
             firms_alive: self.firms.len(),
-        }
+        };
+        self.last_tick = Some(t.clone());
+        t
     }
 
-    pub(crate) fn run(&mut self) -> Vec<Tick> {
+    pub fn run(&mut self) -> Vec<Tick> {
         for _ in 0..self.cfg.ticks {
             let t = self.step();
             self.history.push(t);
