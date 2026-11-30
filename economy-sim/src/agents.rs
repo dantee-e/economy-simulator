@@ -1,23 +1,23 @@
 //! Households and firms: the economy's agents.
 
-pub(crate) struct Household {
-    pub(crate) cash: f64,
-    pub(crate) wage_expectation: f64,
-    pub(crate) wage: f64,
-    pub(crate) employer: Option<usize>, // firm index
+pub struct Household {
+    pub cash: f64,
+    pub wage_expectation: f64,
+    pub wage: f64,
+    pub employer: Option<usize>, // firm index
 }
 
-pub(crate) struct Firm {
-    pub(crate) owners: Vec<usize>, // household indices sharing the dividends
-    pub(crate) price: f64,
-    pub(crate) wage: f64,
-    pub(crate) workers: Vec<usize>, // household indices
-    pub(crate) inventory: f64,
-    pub(crate) cash: f64,
-    pub(crate) sales: f64,
-    pub(crate) sales_bench: f64,
-    pub(crate) last_profit: f64,
-    pub(crate) stockout: bool, // sold entire inventory: demand > capacity
-    pub(crate) vacancies_unfilled: usize,
-    pub(crate) alive: bool,
+pub struct Firm {
+    pub owners: Vec<usize>, // household indices sharing the dividends
+    pub price: f64,
+    pub wage: f64,
+    pub workers: Vec<usize>, // household indices
+    pub inventory: f64,
+    pub cash: f64,
+    pub sales: f64,
+    pub sales_bench: f64,
+    pub last_profit: f64,
+    pub stockout: bool, // sold entire inventory: demand > capacity
+    pub vacancies_unfilled: usize,
+    pub alive: bool,
 }

@@ -2,7 +2,7 @@
 
 use crate::economy::Tick;
 
-pub(crate) fn summarize(history: &[Tick]) {
+pub fn summarize(history: &[Tick]) {
     let n = history.len();
     println!("ticks: {n}");
     println!("{:<14}{:>16}{:>16}", "metric", "first 10%", "last 50%");
@@ -22,7 +22,7 @@ pub(crate) fn summarize(history: &[Tick]) {
     }
 }
 
-pub(crate) fn print_tick(t: &Tick) {
+pub fn print_tick(t: &Tick) {
     println!(
         "  t={:>4}  gdp={:8.1}  u={:.3}  p={:.3}  w={:.3}  gini={:.3}  firms={}",
         t.tick, t.gdp, t.unemployment, t.price_level, t.wage_level, t.gini, t.firms_alive

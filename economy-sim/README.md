@@ -41,3 +41,43 @@ cargo test --release           # 5 unit/integration tests
 
 GDP (real), unemployment, price level, wage level, labor share
 (wages / (wages + profits)), wealth Gini, firms alive.
+
+## WASM interface
+
+The crate builds a `cdylib` exposing a C-ABI control surface, usable from
+JavaScript (browser or Node) or any wasm host:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown
+node wasm/demo.mjs        # end-to-end demo
+```
+
+Exports:
+
+| Function | Purpose |
+|---|---|
+| `econ_new(households, firms, seed)` | create a simulation, returns a handle |
+| `econ_step(handle, steps)` | advance `steps` ticks; returns JSON array of ticks |
+| `econ_state(handle)` | JSON snapshot of the last tick (`null` before the first) |
+| `econ_set_param(handle, name, len, value)` | set a runtime parameter |
+| `econ_get_param(handle, name, len)` | read a runtime parameter |
+| `econ_result_len()` | byte length of the last JSON result |
+| `ECON_SCRATCH` | exported 256-byte scratch for passing parameter names |
+| `econ_free(handle)` | release a simulation |
+
+Settable parameters: `productivity`, `propensity_to_consume`,
+`reservation_wage`, `wage_flex`, `price_flex`, `markup_floor`,
+`markup_ceiling`, `dividend_rate`, `layoff_share`, `max_hire_share`,
+`bankruptcy_cash`, `entrant_cash`.
+
+A JS wrapper lives at `wasm/economy_sim.mjs`:
+
+```js
+import { EconomySim } from "./wasm/economy_sim.mjs";
+const sim = await EconomySim.load("./target/wasm32-unknown-unknown/release/economy_sim.wasm");
+const econ = sim.newEconomy(300, 30, 7);
+econ.step(150);
+econ.setParam("productivity", 1.0);   // productivity crisis
+econ.step(50);                        // stagflation
+econ.free();
+```

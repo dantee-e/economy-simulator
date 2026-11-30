@@ -21,16 +21,9 @@
 //!              (stagflation) and recovery at t=200.
 //!   - debug:   instrumented first 30 ticks.
 
-mod agents;
-mod config;
-mod economy;
-mod metrics;
-mod report;
-mod rng;
-
-use config::Config;
-use economy::Economy;
-use report::{print_tick, summarize};
+use economy_sim::config::Config;
+use economy_sim::economy::Economy;
+use economy_sim::report::{print_tick, summarize};
 
 fn main() {
     let scenario = std::env::args().nth(1).unwrap_or_else(|| "baseline".into());
@@ -95,6 +88,3 @@ fn debug_scenario() {
         );
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -1,28 +1,28 @@
 //! Simulation parameters.
 
 #[derive(Clone)]
-pub(crate) struct Config {
-    pub(crate) seed: u64,
-    pub(crate) ticks: usize,
-    pub(crate) n_households: usize,
-    pub(crate) n_firms: usize,
-    pub(crate) owners_per_firm: usize,
+pub struct Config {
+    pub seed: u64,
+    pub ticks: usize,
+    pub n_households: usize,
+    pub n_firms: usize,
+    pub owners_per_firm: usize,
 
     // households
-    pub(crate) propensity_to_consume: f64,
-    pub(crate) reservation_wage: f64,
+    pub propensity_to_consume: f64,
+    pub reservation_wage: f64,
 
     // firms
-    pub(crate) productivity: f64,
-    pub(crate) markup_floor: f64,
-    pub(crate) markup_ceiling: f64,
-    pub(crate) max_hire_share: f64,
-    pub(crate) layoff_share: f64,
-    pub(crate) dividend_rate: f64,
-    pub(crate) wage_flex: f64,
-    pub(crate) price_flex: f64,
-    pub(crate) bankruptcy_cash: f64,
-    pub(crate) entrant_cash: f64,
+    pub productivity: f64,
+    pub markup_floor: f64,
+    pub markup_ceiling: f64,
+    pub max_hire_share: f64,
+    pub layoff_share: f64,
+    pub dividend_rate: f64,
+    pub wage_flex: f64,
+    pub price_flex: f64,
+    pub bankruptcy_cash: f64,
+    pub entrant_cash: f64,
 }
 
 impl Default for Config {
