@@ -1,5 +1,5 @@
-//! C-ABI interface for controlling a simulation from a WebAssembly host
-//! (typically JavaScript in a browser or Node).
+//! C-ABI interface for controlling a simulation from any WebAssembly host
+//! (browser, Node, wasmtime, or another runtime).
 //!
 //! The host owns an opaque `Economy*` handle. Results are returned as
 //! UTF-8 JSON written to an internal buffer; the pointer stays valid
@@ -140,23 +140,7 @@ pub extern "C" fn econ_set_param(
         Ok(s) => s,
         Err(_) => return 1,
     };
-    let cfg = &mut sim.cfg;
-    match name {
-        "productivity" => cfg.productivity = value,
-        "propensity_to_consume" => cfg.propensity_to_consume = value,
-        "reservation_wage" => cfg.reservation_wage = value,
-        "wage_flex" => cfg.wage_flex = value,
-        "price_flex" => cfg.price_flex = value,
-        "markup_floor" => cfg.markup_floor = value,
-        "markup_ceiling" => cfg.markup_ceiling = value,
-        "dividend_rate" => cfg.dividend_rate = value,
-        "layoff_share" => cfg.layoff_share = value,
-        "max_hire_share" => cfg.max_hire_share = value,
-        "bankruptcy_cash" => cfg.bankruptcy_cash = value,
-        "entrant_cash" => cfg.entrant_cash = value,
-        _ => return 1,
-    }
-    0
+    u32::from(!sim.cfg.set_param(name, value))
 }
 
 /// Read a numeric parameter by the same names as `econ_set_param`.
@@ -180,22 +164,7 @@ pub extern "C" fn econ_get_param(
         Ok(s) => s,
         Err(_) => return f64::NAN,
     };
-    let cfg = &sim.cfg;
-    match name {
-        "productivity" => cfg.productivity,
-        "propensity_to_consume" => cfg.propensity_to_consume,
-        "reservation_wage" => cfg.reservation_wage,
-        "wage_flex" => cfg.wage_flex,
-        "price_flex" => cfg.price_flex,
-        "markup_floor" => cfg.markup_floor,
-        "markup_ceiling" => cfg.markup_ceiling,
-        "dividend_rate" => cfg.dividend_rate,
-        "layoff_share" => cfg.layoff_share,
-        "max_hire_share" => cfg.max_hire_share,
-        "bankruptcy_cash" => cfg.bankruptcy_cash,
-        "entrant_cash" => cfg.entrant_cash,
-        _ => f64::NAN,
-    }
+    sim.cfg.get_param(name).unwrap_or(f64::NAN)
 }
 
 /// Length in bytes of the JSON returned by the last call to `econ_step`

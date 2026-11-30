@@ -70,14 +70,37 @@ Settable parameters: `productivity`, `propensity_to_consume`,
 `markup_ceiling`, `dividend_rate`, `layoff_share`, `max_hire_share`,
 `bankruptcy_cash`, `entrant_cash`.
 
-A JS wrapper lives at `wasm/economy_sim.mjs`:
+## HTTP server (all Rust)
 
-```js
-import { EconomySim } from "./wasm/economy_sim.mjs";
-const sim = await EconomySim.load("./target/wasm32-unknown-unknown/release/economy_sim.wasm");
-const econ = sim.newEconomy(300, 30, 7);
-econ.step(150);
-econ.setParam("productivity", 1.0);   // productivity crisis
-econ.step(50);                        // stagflation
-econ.free();
+`econ-server` (axum + tokio) hosts the simulation library behind a REST API:
+
+```sh
+cargo build --release --features server
+./target/release/econ-server 127.0.0.1:7878
 ```
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /sims` | create a simulation (`{"households":300,"firms":30,"seed":7}`) |
+| `GET /sims/{id}` | last tick state |
+| `POST /sims/{id}/step` | advance `{"steps":n}` ticks, returns them |
+| `PUT /sims/{id}/params` | set `{"name":"productivity","value":1.0}` |
+| `GET /sims/{id}/params/{name}` | read a parameter |
+| `DELETE /sims/{id}` | drop a simulation |
+
+Any HTTP client can drive it, e.g. from Python:
+
+```py
+import json, urllib.request
+base = "http://127.0.0.1:7878"
+sim_id = json.load(urllib.request.urlopen(urllib.request.Request(
+    base + "/sims", data=json.dumps({"households": 300}).encode(),
+    headers={"Content-Type": "application/json"})))["id"]
+ticks = json.load(urllib.request.urlopen(urllib.request.Request(
+    f"{base}/sims/{sim_id}/step", data=json.dumps({"steps": 150}).encode(),
+    headers={"Content-Type": "application/json"})))
+```
+
+The server feature is optional so the wasm target builds without tokio:
+`cargo build --release --target wasm32-unknown-unknown` builds the library
+and CLI only.

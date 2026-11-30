@@ -8,7 +8,7 @@
 //!   - [`report`]: console reporting
 //!   - [`rng`]: xorshift64* random source
 //!   - [`wasm`]: C-ABI interface for controlling a simulation from
-//!     WebAssembly hosts (JavaScript)
+//!     any WebAssembly host
 
 pub mod agents;
 pub mod config;

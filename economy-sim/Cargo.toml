@@ -3,7 +3,26 @@ name = "economy-sim"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+server = ["dep:axum", "dep:tokio"]
+
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+axum = { version = "0.8", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"], optional = true }
+
+[dev-dependencies]
+tower = "0.5"
 
 [lib]
 crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "economy-sim"
+path = "src/main.rs"
+
+[[bin]]
+name = "econ-server"
+path = "src/bin/econ_server.rs"
+required-features = ["server"]

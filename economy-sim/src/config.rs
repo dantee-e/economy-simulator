@@ -25,6 +25,63 @@ pub struct Config {
     pub entrant_cash: f64,
 }
 
+impl Config {
+    /// Numeric parameters settable at runtime, by name.
+    pub const PARAMS: [&'static str; 12] = [
+        "productivity",
+        "propensity_to_consume",
+        "reservation_wage",
+        "wage_flex",
+        "price_flex",
+        "markup_floor",
+        "markup_ceiling",
+        "dividend_rate",
+        "layoff_share",
+        "max_hire_share",
+        "bankruptcy_cash",
+        "entrant_cash",
+    ];
+
+    /// Set a named parameter. Returns false for unknown names.
+    pub fn set_param(&mut self, name: &str, value: f64) -> bool {
+        match name {
+            "productivity" => self.productivity = value,
+            "propensity_to_consume" => self.propensity_to_consume = value,
+            "reservation_wage" => self.reservation_wage = value,
+            "wage_flex" => self.wage_flex = value,
+            "price_flex" => self.price_flex = value,
+            "markup_floor" => self.markup_floor = value,
+            "markup_ceiling" => self.markup_ceiling = value,
+            "dividend_rate" => self.dividend_rate = value,
+            "layoff_share" => self.layoff_share = value,
+            "max_hire_share" => self.max_hire_share = value,
+            "bankruptcy_cash" => self.bankruptcy_cash = value,
+            "entrant_cash" => self.entrant_cash = value,
+            _ => return false,
+        }
+        true
+    }
+
+    /// Read a named parameter. Returns None for unknown names.
+    pub fn get_param(&self, name: &str) -> Option<f64> {
+        match name {
+            "productivity" => Some(self.productivity),
+            "propensity_to_consume" => Some(self.propensity_to_consume),
+            "reservation_wage" => Some(self.reservation_wage),
+            "wage_flex" => Some(self.wage_flex),
+            "price_flex" => Some(self.price_flex),
+            "markup_floor" => Some(self.markup_floor),
+            "markup_ceiling" => Some(self.markup_ceiling),
+            "dividend_rate" => Some(self.dividend_rate),
+            "layoff_share" => Some(self.layoff_share),
+            "max_hire_share" => Some(self.max_hire_share),
+            "bankruptcy_cash" => Some(self.bankruptcy_cash),
+            "entrant_cash" => Some(self.entrant_cash),
+            _ => None,
+        }
+    }
+}
+
 impl Default for Config {
     fn default() -> Self {
         Config {

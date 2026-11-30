@@ -19,7 +19,8 @@ pub struct Economy {
 }
 
 /// Snapshot of macro aggregates for one tick.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Tick {
     pub tick: usize,
     pub gdp: f64,
